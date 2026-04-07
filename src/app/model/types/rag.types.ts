@@ -31,3 +31,23 @@ export interface ChunkingOptions{
     maxChunkSize?:number;
     overlap?:number;
 }
+
+export interface RAGSource {
+  id: string;
+  category: string;
+  score: number;
+  contentPreview: string;
+}
+ 
+export interface RAGMessage {
+  role: "user" | "assistant";
+  content: string;
+  sources?: RAGSource[];
+  tokensUsed?: number;
+  timestamp: Date;
+}
+ 
+export interface UseRAGOptions {
+  topK?: number;
+  similarityThreshold?: number;
+}
