@@ -1,26 +1,156 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* --- Fonts --- */
+  --font-display: "Syne", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* --- Colors --- */
+  --color-bg: #03060f;
+  --color-bg2: #070b18;
+  --color-surface: rgba(255, 255, 255, 0.025);
+  --color-border-custom: rgba(0, 212, 255, 0.1);
+  --color-cyan: #00d4ff;
+  --color-violet: #7b2fff;
+  --color-pink: #ff2d78;
+  --color-amber: #ffb830;
+  --color-text: #e2eaf4;
+  --color-muted: #4a5c7a;
+
+  /* --- Animations & Keyframes --- */
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-glow: pulseGlow 2.5s ease-in-out infinite;
+  --animate-scan: scan 8s linear infinite;
+  --animate-grain: grain 0.4s steps(1) infinite;
+  --animate-typing: typing 2.5s steps(30) 0.5s both;
+  --animate-blink: blink 0.75s step-end infinite;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33% { transform: translateY(-12px) rotate(1deg); }
+  66% { transform: translateY(-6px) rotate(-1deg); }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 212, 255, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(0, 212, 255, 0.6), 0 0 60px rgba(0, 212, 255, 0.2); }
+}
+
+@keyframes scan {
+  0% { transform: translateY(-2px); }
+  100% { transform: translateY(100vh); }
+}
+
+@keyframes grain {
+  0%, 100% { transform: translate(0,0) }
+  10% { transform: translate(-2%,-3%) }
+  30% { transform: translate(3%, 2%) }
+  50% { transform: translate(-3%, 4%) }
+  70% { transform: translate(4%, -2%) }
+  90% { transform: translate(3%, 1%) }
+}
+
+@keyframes typing { from { width: 0 } to { width: 100% } }
+
+@keyframes blink { 0%, 100% { border-color: #00d4ff } 50% { border-color: transparent } }
+
+/* --- Base Layer --- */
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* --- Custom Utilities & Components --- */
+@layer utilities {
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--color-bg); }
+  ::-webkit-scrollbar-thumb { 
+    background: rgba(0, 212, 255, 0.2); 
+    border-radius: 2px; 
+  }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(0, 212, 255, 0.4); }
+
+  /* Selection */
+  ::selection { background: rgba(0, 212, 255, 0.3); color: #03060f; }
+
+  /* Effects */
+  .grain::after {
+    content: '';
+    position: fixed;
+    inset: -50%;
+    width: 200%;
+    height: 200%;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    opacity: 0.025;
+    pointer-events: none;
+    z-index: 9999;
+    animation: var(--animate-grain);
+  }
+
+  .scanline::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(0,212,255,0.08), transparent);
+    z-index: 9998;
+    pointer-events: none;
+    animation: var(--animate-scan);
+  }
+
+  /* Glassmorphism */
+  .glass {
+    background: var(--color-surface);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(0, 212, 255, 0.08);
+    border-radius: 16px;
+  }
+
+  .glass-hover {
+    transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .glass-hover:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(0, 212, 255, 0.25);
+    transform: translateY(-6px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 0 30px rgba(0,212,255,0.1);
+  }
+
+  /* Text Effects */
+  .gradient-text {
+    background: linear-gradient(135deg, #fff 0%, #00d4ff 40%, #7b2fff 80%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Grid Background */
+  .grid-bg {
+    background-image: 
+      linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .skill-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00D4FF, #7B2FFF);
+  border-radius: inherit;
+  transition: width 1s ease-in-out;
+}
 }
