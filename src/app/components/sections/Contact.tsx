@@ -43,7 +43,7 @@ const socials = [
 function Contact() {
   const [sent, setSent] = useState<boolean>(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e:React.SubmitEvent) => {
     e.preventDefault();
     setSent(true);
     setTimeout(() => setSent(false), 4000);
